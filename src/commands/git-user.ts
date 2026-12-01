@@ -1,7 +1,7 @@
 import { Command, Flags } from '@oclif/core';
 import * as commandExists from 'command-exists';
 import execa = require('execa');
-import * as inquirer from 'inquirer';
+import { input } from '@inquirer/prompts';
 import * as os from 'os';
 
 export default class GitUser extends Command {
@@ -48,37 +48,19 @@ export default class GitUser extends Command {
       }
     }
 
-    const questions: inquirer.Question[] = [];
-
     if (!name) {
-      questions.push({
-        name: 'name',
+      name = await input({
         message: 'Name',
-        type: 'input',
         default: os.userInfo().username,
       });
     }
 
     if (!email) {
       const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-      questions.push({
-        name: 'email',
+      email = await input({
         message: 'Email',
-        type: 'input',
-        validate: input => emailRegex.test(input),
+        validate: (value) => emailRegex.test(value),
       });
-    }
-
-    if (questions.length > 0) {
-      const answers = await inquirer.prompt(questions);
-
-      if (answers.name) {
-        name = answers.name;
-      }
-
-      if (answers.email) {
-        email = answers.email;
-      }
     }
 
     if (!name || !email) {
