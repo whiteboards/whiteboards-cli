@@ -1,6 +1,6 @@
 import { Command, flags } from '@oclif/command';
 import * as commandExists from 'command-exists';
-import * as execa from 'execa';
+import execa = require('execa');
 import * as inquirer from 'inquirer';
 import * as os from 'os';
 
@@ -35,7 +35,7 @@ export default class GitUser extends Command {
           'rev-parse',
           '--is-inside-work-tree',
         ])).stdout;
-      } catch (err) {
+      } catch (err: any) {
         if (err.stderr.startsWith('fatal: not a git repository')) {
           isInGitRepo = false;
         } else {
