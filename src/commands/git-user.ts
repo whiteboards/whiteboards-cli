@@ -1,8 +1,13 @@
+import { input } from '@inquirer/prompts';
 import { Command, Flags } from '@oclif/core';
 import * as commandExists from 'command-exists';
-import execa = require('execa');
-import { input } from '@inquirer/prompts';
-import * as os from 'os';
+import { execFile } from 'node:child_process';
+import * as os from 'node:os';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
+
+const git = (args: string[]) => execFileAsync('git', args, { encoding: 'utf8' });
 
 export default class GitUser extends Command {
   public static description = 'set git user config';
@@ -29,17 +34,14 @@ export default class GitUser extends Command {
       let isInGitRepo: boolean;
 
       try {
-        isInGitRepo = !!(await execa('git', [
-          'rev-parse',
-          '--is-inside-work-tree',
-        ])).stdout;
-      } catch (err: any) {
-        if (err.stderr.startsWith('fatal: not a git repository')) {
+        const { stdout } = await git(['rev-parse', '--is-inside-work-tree']);
+        isInGitRepo = stdout.trim() === 'true';
+      } catch (err: unknown) {
+        const stderr = (err as { stderr?: string }).stderr ?? '';
+        if (stderr.startsWith('fatal: not a git repository')) {
           isInGitRepo = false;
         } else {
-          return this.error(
-            'Unknown error while detecting git repository',
-          );
+          return this.error('Unknown error while detecting git repository');
         }
       }
 
@@ -67,23 +69,11 @@ export default class GitUser extends Command {
       return this.error('Somehow we still missed your name');
     }
 
-    execa('git', [
-      'config',
-      ...(flags.global ? ['--global'] : []),
-      'user.name',
-      name,
-    ]);
-    execa('git', [
-      'config',
-      ...(flags.global ? ['--global'] : []),
-      'user.email',
-      email,
-    ]);
+    const scope = flags.global ? ['--global'] : [];
 
-    this.log(
-      `\nSuccessfully set your ${
-        flags.global ? 'global' : 'local'
-      } git config!`,
-    );
+    await git(['config', ...scope, 'user.name', name]);
+    await git(['config', ...scope, 'user.email', email]);
+
+    this.log(`\nSuccessfully set your ${flags.global ? 'global' : 'local'} git config!`);
   }
 }
