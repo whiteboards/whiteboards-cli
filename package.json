@@ -8,9 +8,8 @@
   },
   "bugs": "https://github.com/whiteboards/whiteboards-cli/issues",
   "dependencies": {
-    "@oclif/command": "^1.5.12",
-    "@oclif/config": "^1.12.12",
-    "@oclif/plugin-help": "^2.1.6",
+    "@oclif/core": "^4.14.0",
+    "@oclif/plugin-help": "^6.3.0",
     "command-exists": "^1.2.8",
     "execa": "^1.0.0",
     "inquirer": "^6.2.2",
@@ -18,7 +17,6 @@
   },
   "devDependencies": {
     "@keawade/tslint-config": "^0.1.8",
-    "@oclif/dev-cli": "^1.22.0",
     "@oclif/test": "^1.2.4",
     "@oclif/tslint": "^3.1.1",
     "@types/chai": "^4.1.7",
@@ -32,6 +30,7 @@
     "husky": "^1.3.1",
     "mocha": "^5.2.0",
     "nyc": "^13.3.0",
+    "oclif": "^4.24.0",
     "precise-commits": "^1.0.2",
     "prettier": "^1.16.4",
     "ts-node": "^8.0.3",
@@ -54,19 +53,21 @@
   "license": "MIT",
   "main": "lib/index.js",
   "oclif": {
-    "commands": "./lib/commands",
     "bin": "wbds",
+    "dirname": "wbds",
+    "commands": "./lib/commands",
     "plugins": [
       "@oclif/plugin-help"
-    ]
+    ],
+    "topicSeparator": " "
   },
   "repository": "whiteboards/whiteboards-cli",
   "scripts": {
     "postpack": "rm -f oclif.manifest.json",
     "posttest": "tslint -p test -t stylish",
-    "prepack": "rm -rf lib && tsc -b && oclif-dev manifest && oclif-dev readme",
+    "prepack": "rm -rf lib && tsc -b && oclif manifest && oclif readme",
     "test": "nyc --extension .ts mocha --forbid-only \"test/**/*.test.ts\"",
-    "version": "oclif-dev readme && git add README.md",
+    "version": "oclif readme && git add README.md",
     "precise-commits": "precise-commits"
   },
   "types": "lib/index.d.ts"

@@ -1,4 +1,4 @@
-import { Command, flags } from '@oclif/command';
+import { Command, Flags } from '@oclif/core';
 import * as commandExists from 'command-exists';
 import execa = require('execa');
 import * as inquirer from 'inquirer';
@@ -8,16 +8,14 @@ export default class GitUser extends Command {
   public static description = 'set git user config';
 
   public static flags = {
-    help: flags.help({ char: 'h' }),
-    global: flags.boolean({ char: 'g' }),
-    name: flags.string({ char: 'n' }),
-    email: flags.string({ char: 'e' }),
+    help: Flags.help({ char: 'h' }),
+    global: Flags.boolean({ char: 'g' }),
+    name: Flags.string({ char: 'n' }),
+    email: Flags.string({ char: 'e' }),
   };
 
-  public static args = [];
-
   public async run() {
-    const { flags } = this.parse(GitUser);
+    const { flags } = await this.parse(GitUser);
 
     let { name, email } = flags;
 
@@ -39,7 +37,9 @@ export default class GitUser extends Command {
         if (err.stderr.startsWith('fatal: not a git repository')) {
           isInGitRepo = false;
         } else {
-          return this.error('Unknown error while detecting git repository');
+          return this.error(
+            'Unknown error while detecting git repository',
+          );
         }
       }
 
