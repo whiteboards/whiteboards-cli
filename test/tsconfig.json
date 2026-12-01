@@ -1,7 +1,10 @@
 {
   "extends": "../tsconfig",
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    "rootDir": "..",
+    "composite": false,
+    "declaration": false
   },
-  "references": [{ "path": ".." }]
+  "include": ["./**/*", "../src/**/*"]
 }

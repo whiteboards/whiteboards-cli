@@ -20,8 +20,8 @@ Whiteboards CLI Utility
 $ npm install -g whiteboards-cli
 $ wbds COMMAND
 running command...
-$ wbds (-v|--version|version)
-whiteboards-cli/0.4.1 linux-x64 node-v10.15.1
+$ wbds (--version)
+whiteboards-cli/0.4.1 darwin-arm64 node-v26.13.0
 $ wbds --help [COMMAND]
 USAGE
   $ wbds COMMAND
@@ -41,31 +41,37 @@ set git user config
 
 ```
 USAGE
-  $ wbds git-user
+  $ wbds git-user [-h] [-g] [-n <value>] [-e <value>]
 
-OPTIONS
-  -e, --email=email
+FLAGS
+  -e, --email=<value>
   -g, --global
-  -h, --help         show CLI help
-  -n, --name=name
+  -h, --help           Show CLI help.
+  -n, --name=<value>
+
+DESCRIPTION
+  set git user config
 ```
 
 _See code: [src/commands/git-user.ts](https://github.com/whiteboards/whiteboards-cli/blob/v0.4.1/src/commands/git-user.ts)_
 
 ## `wbds help [COMMAND]`
 
-display help for wbds
+Display help for wbds.
 
 ```
 USAGE
-  $ wbds help [COMMAND]
+  $ wbds help [COMMAND...] [-n]
 
 ARGUMENTS
-  COMMAND  command to show help for
+  [COMMAND...]  Command to show help for.
 
-OPTIONS
-  --all  see all commands in CLI
+FLAGS
+  -n, --nested-commands  Include all nested commands in the output.
+
+DESCRIPTION
+  Display help for wbds.
 ```
 
-_See code: [@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/v2.1.6/src/commands/help.ts)_
+_See code: [@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/6.3.0/src/commands/help.ts)_
 <!-- commandsstop -->

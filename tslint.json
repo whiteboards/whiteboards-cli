@@ -1,8 +1,0 @@
-{
-  "extends": "@keawade/tslint-config",
-  "rules": {
-    "cyclomatic-complexity": false,
-    "no-default-export": false,
-    "no-shadowed-variable": false
-  }
-}

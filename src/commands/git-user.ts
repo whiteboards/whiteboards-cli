@@ -1,23 +1,26 @@
-import { Command, flags } from '@oclif/command';
+import { input } from '@inquirer/prompts';
+import { Command, Flags } from '@oclif/core';
 import * as commandExists from 'command-exists';
-import * as execa from 'execa';
-import * as inquirer from 'inquirer';
-import * as os from 'os';
+import { execFile } from 'node:child_process';
+import * as os from 'node:os';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
+
+const git = (args: string[]) => execFileAsync('git', args, { encoding: 'utf8' });
 
 export default class GitUser extends Command {
   public static description = 'set git user config';
 
   public static flags = {
-    help: flags.help({ char: 'h' }),
-    global: flags.boolean({ char: 'g' }),
-    name: flags.string({ char: 'n' }),
-    email: flags.string({ char: 'e' }),
+    help: Flags.help({ char: 'h' }),
+    global: Flags.boolean({ char: 'g' }),
+    name: Flags.string({ char: 'n' }),
+    email: Flags.string({ char: 'e' }),
   };
 
-  public static args = [];
-
   public async run() {
-    const { flags } = this.parse(GitUser);
+    const { flags } = await this.parse(GitUser);
 
     let { name, email } = flags;
 
@@ -31,12 +34,11 @@ export default class GitUser extends Command {
       let isInGitRepo: boolean;
 
       try {
-        isInGitRepo = !!(await execa('git', [
-          'rev-parse',
-          '--is-inside-work-tree',
-        ])).stdout;
-      } catch (err) {
-        if (err.stderr.startsWith('fatal: not a git repository')) {
+        const { stdout } = await git(['rev-parse', '--is-inside-work-tree']);
+        isInGitRepo = stdout.trim() === 'true';
+      } catch (err: unknown) {
+        const stderr = (err as { stderr?: string }).stderr ?? '';
+        if (stderr.startsWith('fatal: not a git repository')) {
           isInGitRepo = false;
         } else {
           return this.error('Unknown error while detecting git repository');
@@ -48,60 +50,31 @@ export default class GitUser extends Command {
       }
     }
 
-    const questions: inquirer.Question[] = [];
-
     if (!name) {
-      questions.push({
-        name: 'name',
+      name = await input({
         message: 'Name',
-        type: 'input',
         default: os.userInfo().username,
       });
     }
 
     if (!email) {
-      const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-      questions.push({
-        name: 'email',
+      const emailRegex =
+        /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      email = await input({
         message: 'Email',
-        type: 'input',
-        validate: input => emailRegex.test(input),
+        validate: (value) => emailRegex.test(value),
       });
-    }
-
-    if (questions.length > 0) {
-      const answers = await inquirer.prompt(questions);
-
-      if (answers.name) {
-        name = answers.name;
-      }
-
-      if (answers.email) {
-        email = answers.email;
-      }
     }
 
     if (!name || !email) {
       return this.error('Somehow we still missed your name');
     }
 
-    execa('git', [
-      'config',
-      ...(flags.global ? ['--global'] : []),
-      'user.name',
-      name,
-    ]);
-    execa('git', [
-      'config',
-      ...(flags.global ? ['--global'] : []),
-      'user.email',
-      email,
-    ]);
+    const scope = flags.global ? ['--global'] : [];
 
-    this.log(
-      `\nSuccessfully set your ${
-        flags.global ? 'global' : 'local'
-      } git config!`,
-    );
+    await git(['config', ...scope, 'user.name', name]);
+    await git(['config', ...scope, 'user.email', email]);
+
+    this.log(`\nSuccessfully set your ${flags.global ? 'global' : 'local'} git config!`);
   }
 }
