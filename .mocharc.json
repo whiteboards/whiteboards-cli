@@ -1,16 +1,10 @@
 {
-  "require": [
-    "ts-node/register"
-  ],
-  "extension": [
-    "ts"
-  ],
+  "require": ["ts-node/register"],
+  "extension": ["ts"],
   "spec": "test/**/*.test.ts",
   "recursive": true,
   "reporter": "spec",
   "timeout": 60000,
   "forbidOnly": true,
-  "node-option": [
-    "no-experimental-strip-types"
-  ]
+  "node-option": ["no-experimental-strip-types"]
 }

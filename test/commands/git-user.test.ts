@@ -53,7 +53,9 @@ describe('git-user', () => {
     const dir = join(tmp, 'not-a-repo');
     execFileSync('mkdir', [dir]);
     process.chdir(dir);
-    const { error } = await runCommand(['git-user', '-n', 'Ada', '-e', 'ada@example.com'], { root });
+    const { error } = await runCommand(['git-user', '-n', 'Ada', '-e', 'ada@example.com'], {
+      root,
+    });
     expect(error?.message).to.equal('Not in a git repository');
   });
 
@@ -67,7 +69,9 @@ describe('git-user', () => {
       { root },
     );
 
-    expect(error?.message, String((error as { stderr?: string } | undefined)?.stderr)).to.equal(undefined);
+    expect(error?.message, String((error as { stderr?: string } | undefined)?.stderr)).to.equal(
+      undefined,
+    );
     expect(stdout).to.contain('Successfully set your local git config!');
     expect(gitConfig(repo, '--local', 'user.name')).to.equal('Ada Lovelace');
     expect(gitConfig(repo, '--local', 'user.email')).to.equal('ada@example.com');
@@ -76,11 +80,16 @@ describe('git-user', () => {
   it('sets the global git config with --global', async () => {
     process.chdir(tmp);
 
-    const { stdout, error } = await runCommand(['git-user', '-g', '-n', 'Grace', '-e', 'grace@example.com'], {
-      root,
-    });
+    const { stdout, error } = await runCommand(
+      ['git-user', '-g', '-n', 'Grace', '-e', 'grace@example.com'],
+      {
+        root,
+      },
+    );
 
-    expect(error?.message, String((error as { stderr?: string } | undefined)?.stderr)).to.equal(undefined);
+    expect(error?.message, String((error as { stderr?: string } | undefined)?.stderr)).to.equal(
+      undefined,
+    );
     expect(stdout).to.contain('Successfully set your global git config!');
     expect(gitConfig(tmp, '--file', globalConfig, 'user.name')).to.equal('Grace');
     expect(gitConfig(tmp, '--file', globalConfig, 'user.email')).to.equal('grace@example.com');
